@@ -2,22 +2,30 @@
 
 namespace Database\Seeders;
 
+use App\Models\Setting;
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'password' => Hash::make('password'),
+            ]
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call(PlanSeeder::class);
+
+        Setting::putJson('manual_rub_payment_instructions', [
+            'bank_name' => 'Placeholder Bank',
+            'account_number' => '0000000000',
+            'account_name' => 'GlyGold',
+            'note' => 'Use your invoice number as transfer note. Upload your receipt after transfer.',
         ]);
     }
 }

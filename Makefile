@@ -13,7 +13,7 @@ logs:
 	docker compose logs -f
 
 sh:
-	docker compose exec php sh
+	docker compose exec php bash
 
 # Fix permissions (run often; safe)
 perm:
@@ -38,3 +38,40 @@ fresh:
 
 optimize:
 	docker compose exec php sh -lc 'php artisan optimize:clear'
+
+.PHONY: routes tinker leadlast
+
+routes:
+	docker compose exec php sh -lc 'php artisan route:list'
+
+tinker:
+	docker compose exec php sh -lc 'php artisan tinker'
+
+leadlast:
+	docker compose exec php sh -lc 'php artisan tinker --execute="dump(\App\Models\Lead::query()->latest()->first()?->toArray());"'
+
+.PHONY: prod-up prod-down prod-migrate prod-cache prod-health prod-smoke
+
+prod-up:
+	docker compose up -d --build
+
+prod-down:
+	docker compose down
+
+prod-migrate:
+	docker compose exec -T php sh -lc 'php artisan migrate --force'
+
+prod-cache:
+	docker compose exec -T php sh -lc 'php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache'
+
+prod-health:
+	docker compose ps
+	docker compose exec -T php sh -lc 'php artisan route:list | grep -E "up|ai/health|admin/subscriptions|order/{plan}" || true'
+	curl -fsS http://localhost:8080/health || true
+	curl -fsS http://localhost:8080/up || true
+	curl -fsS http://localhost:8080/api/ai/health || true
+
+prod-smoke:
+	docker compose exec -T php sh -lc 'php artisan migrate:status'
+	docker compose exec -T php sh -lc 'php artisan about'
+	docker compose exec -T php sh -lc 'php artisan list | grep subscriptions:send-maintenance-reminders || true'

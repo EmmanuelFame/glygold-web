@@ -1,66 +1,125 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# GlyGold
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+GlyGold is a Laravel-first e-commerce scaffolding engine for quickly generating modular store applications with sane defaults for storefront, admin, checkout, orders, inventory, coupons, and payments, while keeping the codebase extensible and pack-driven instead of locked into a monolith.
 
-## About Laravel
+## V1 Includes
+- Modular template packs with a generated Laravel app baseline.
+- Core commerce domain: products, categories, carts, cart items, orders, order items, payments, coupons, reviews.
+- Storefront flows: product browsing, cart, checkout, payment pages, order history, review submission.
+- Admin flows: dashboard, order management, status updates, payment mark-as-paid, CSV exports, product/category/coupon/review management.
+- Payment routing with gateway abstraction:
+  - Flutterwave hosted checkout for `NGN` and `USD`.
+  - Offline/manual flow for `RUB` with pending payment records.
+- Inventory protections (transactional decrement on order placement + restoration on refund) and low-stock event hooks.
+- Auth pack support via Jetstream (email/password) and optional social-auth add-on (Google enabled in UI, Apple code path present).
+- Docker-first local stack templates and `Makefile` workflow.
+- Baseline test suite for V1 commerce-critical behaviors.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## V1 Excludes
+- Multi-vendor marketplace features.
+- Multi-warehouse inventory.
+- Advanced analytics dashboards and BI pipelines.
+- AI assistant module runtime features.
+- Additional payment providers beyond Flutterwave and Offline.
+- Plugin marketplace and licensing server implementation.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Packs Overview
+- `core` (required): commerce models, routes, modules, migrations, docs, and baseline admin/storefront.
+- `auth`: Jetstream Livewire auth setup and related route/view integration.
+- `auth-social`: Socialite-based social auth integration (Google active in UI; Apple support retained in code/config).
+- Placeholders/future direction packs present in repo: `api`, `analytics`, `ai`, `themes`, `admin`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Quickstart
+Prerequisites: PHP + Composer + Node + Docker/Compose available in your dev environment.
 
-## Learning Laravel
+```bash
+# 1) Create a new app with interactive setup wizard
+npx @glygold/cli init my-store
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+# Follow prompts for:
+# - theme
+# - packs (core/auth/auth-social)
+# - optional auto-setup (make/composer/migrate/npm build)
+# - loader-first output (full command logs go to .glygold/install.log)
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+cd my-store
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+# 2) If you skipped auto-setup, run manually:
+make up
+make install
+make key
+make migrate
 
-## Laravel Sponsors
+# 3) Optional packs (if not selected in wizard):
+glygold add core
+glygold add auth
+# optional
+glygold add auth-social
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Default URLs:
+- App: `http://localhost:8080`
+- phpMyAdmin: `http://localhost:8081`
 
-### Premium Partners
+## Deployment Notes
+- GlyGold templates are Docker-ready; generated apps include compose and make targets.
+- Ensure production env vars are explicitly set (do not rely on development defaults).
+- Minimum env essentials:
+  - `APP_ENV`, `APP_KEY`, `APP_URL`
+  - `DB_*`, `REDIS_*`, `QUEUE_CONNECTION`, `SESSION_DRIVER`
+  - `MAIL_*`
+  - `GLYGOLD_CURRENCY_DEFAULT`, `GLYGOLD_SUPPORTED_CURRENCIES`
+  - `GLYGOLD_ADMIN_EMAIL`, `GLYGOLD_ORDER_NOTIFY_EMAILS`
+  - `FLUTTERWAVE_PUBLIC_KEY`, `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_ENCRYPTION_KEY`
+  - Optional: `FLUTTERWAVE_WEBHOOK_HASH`, `GLYGOLD_OFFLINE_RUB_INSTRUCTIONS`
+  - Optional social auth: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (and Apple vars if enabled)
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Payments Overview
+- Gateway selection is currency-driven via core payment support classes.
+- Flutterwave path verifies transaction success before final paid transition.
+- Offline path creates a pending payment with instruction snapshot.
+- Payment confirmation is idempotent and centralized.
+- Inventory/payment behavior reference: `templates/packs/core/files/modules/Core/Docs/payments-inventory-rules.md` (generated app path: `modules/Core/Docs/payments-inventory-rules.md`).
 
-## Contributing
+## Notifications
+- Order, payment, order-status, and low-stock notifications are wired from domain events in `App\Providers\EventServiceProvider`.
+- Notification listeners send emails immediately (`Notification::sendNow(...)`), so delivery does not depend on queue workers.
+- Admin recipients are resolved in this order: `GLYGOLD_ORDER_NOTIFY_EMAILS` (comma-separated), then `GLYGOLD_ADMIN_EMAIL`, then `MAIL_FROM_ADDRESS`.
+- Customer notifications require a valid email on the related user account.
+- If delivery fails, warnings are written to `storage/logs/laravel.log` (for example: `Failed sending payment email to customer/admin`).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Operational checks:
+- Ensure `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_FROM_ADDRESS` are valid.
+- Set at least one admin recipient via `GLYGOLD_ORDER_NOTIFY_EMAILS` or `GLYGOLD_ADMIN_EMAIL`.
+- After env changes, run `php artisan optimize:clear` in the generated app.
 
-## Code of Conduct
+## Testing
+Run tests inside a generated app:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan test
+```
 
-## Security Vulnerabilities
+For focused V1 commerce checks:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan test tests/Feature
+```
 
 ## License
+TBD (license decision pending).
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Production Ship Checklist (VPS)
+1. Copy `.env.production.example` to `.env` and fill all secrets.
+2. Run `make prod-up`.
+3. Run `make perm` (fix writable paths).
+4. Run `make prod-migrate`.
+5. Run `make prod-cache`.
+6. Run `make prod-health` and `make prod-smoke`.
+7. Verify workers are running (`queue`, `scheduler`) and healthy.
+8. Keep `phpmyadmin` disabled in production (it is under `devtools` profile).
+
+Notes:
+- Health endpoints: `/health`, `/up`, `/api/ai/health`.
+- Reminder command: `subscriptions:send-maintenance-reminders` (scheduler runs it daily).
+- AI chat is rate-limited at route level and controller level.

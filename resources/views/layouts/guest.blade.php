@@ -1,27 +1,27 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
+<html lang="en" data-gg-theme="midnight">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ config('app.name') }}</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('images/glygold_favicon_64.png') }}">
+    <link rel="icon" type="image/png" sizes="256x256" href="{{ asset('images/glygold_favicon_256.png') }}">
+    <link rel="apple-touch-icon" sizes="256x256" href="{{ asset('images/glygold_favicon_256.png') }}">
+    @vite(["resources/css/app.css","resources/js/app.js","resources/js/gg-theme.js"])
+</head>
+<body class="bg-gg-bg text-gg-text">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+@include('components.gg.background')
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-        <!-- Styles -->
-        @livewireStyles
-    </head>
-    <body>
-        <div class="font-sans text-gray-900 antialiased">
-            {{ $slot }}
+<div class="gg-auth-wrapper">
+    <div class="gg-auth-card">
+        <div class="mb-6 flex items-center justify-center gap-2">
+            <img src="{{ asset('images/glygold_favicon_64.png') }}" alt="GlyGold" class="h-8 w-8 rounded-lg object-cover" style="height:32px;width:32px;">
+            <span class="text-base font-semibold text-white">GlyGold</span>
         </div>
+        {{ $slot }}
+    </div>
+</div>
 
-        @livewireScripts
-    </body>
+</body>
 </html>
