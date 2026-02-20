@@ -34,3 +34,7 @@ docker/ai/models/*.gguf
 *:Zone.Identifier
 docker/ai/models/*.gguf
 *Zone.Identifier
+
+# AI model binaries
+docker/ai/models/*.gguf
+*.gguf
